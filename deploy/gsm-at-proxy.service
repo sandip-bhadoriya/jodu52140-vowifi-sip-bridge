@@ -1,0 +1,15 @@
+[Unit]
+Description=Jio ODU 52140 AT proxy for gsm-sip-bridge
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Optional overrides (for example ODU_HOST=192.168.225.1); written by setup_config.py.
+EnvironmentFile=-/opt/gsm-sip-bridge/proxy.env
+ExecStart=/usr/bin/python3 /opt/gsm-sip-bridge/at_proxy.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

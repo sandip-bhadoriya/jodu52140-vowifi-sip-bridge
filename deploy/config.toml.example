@@ -1,0 +1,74 @@
+# gsm-sip-bridge configuration template for JODU52140 (Quectel RG520F-JO, SDX65)
+# The SIM is exposed as PC/SC reader "Jio ODU SIM 00 00" by the standalone
+# vowifi-usim-bridge child, fed by at_proxy.py's PTY over /sbin/lux_atc.
+#
+# Copy to config.toml and replace every YOUR_* / CHANGE_ME* value.
+# .env holds the secrets referenced by env:VAR below.
+
+# Log level: info (default), warn, error, debug or trace. Keep info unless
+# troubleshooting. Verbose tracing can be enabled temporarily through RUST_LOG
+# in .env, but remove it afterwards.
+[logging]
+level = "info"
+
+# SIP trunk to the Asterisk PBX running on the same Raspberry Pi.
+[sip]
+server = "127.0.0.1"
+port = 5060
+username = "gsmbridge"
+password = "env:PBX_TRUNK_PASSWORD"
+transport = "udp"
+local_port = 5062
+display_name = "Jio ODU"
+
+# Request-URI user for inbound mobile calls delivered to the PBX.
+[bridge]
+sip_destination = "1001"
+
+# Allow the PBX to place outbound calls through the Jio line.
+[outbound]
+enabled = true
+
+# No circuit-switched path on this ODU.
+[cs]
+enabled = false
+
+[vowifi]
+enabled = true
+tunnel_engine = "strongswan"
+register_request_uri = "home-domain"
+
+# Required for Jio: answer network-initiated requests on the Gm client leg
+# (the IPsec SA Jio accepts) rather than the socket they arrived on.
+respond_on_client = true
+sms_delivery_report = true
+
+# JODU52140 / Jio VoWiFi outbound calls need the full MTSI/100rel capability
+# header set. Without "supported" and "allow", Jio does not use the reliable
+# provisional + setup UPDATE flow and the call can end at answer time with
+# 487 "Request Terminated - invalid SDP offer or answer" (14018).
+originating_headers = ["icsi", "preferred-identity", "supported", "allow"]
+
+# The ODU modem is internal (not USB-enumerated), so use PC/SC reader mode.
+# imsi_override is mandatory for a pcsc_reader line; imei_override and msisdn
+# identify this line to the IMS network and Web UI. Keep these private.
+[[vowifi.line]]
+pcsc_reader = true
+imsi_override = "YOUR_IMSI"
+imei_override = "YOUR_IMEI"
+# Country code + mobile number, e.g. 919XXXXXXXXX (no leading "+" needed here).
+msisdn = "YOUR_MSISDN_WITH_COUNTRY_CODE"
+# Jio India uses MCC 405; the 3-digit MNC depends on your circle. Derive both
+# from your own IMSI (first 3 and next digits) or the Web UI line label.
+mcc = "405"
+mnc = "YOUR_MNC"
+
+[sms]
+enabled = true
+db_path = "/data/store.db"
+
+[webui]
+enabled = true
+listen_addr = "0.0.0.0"
+port = 8080
+password = "env:WEBUI_PASSWORD"

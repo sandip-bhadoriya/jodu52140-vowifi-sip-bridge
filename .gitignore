@@ -1,0 +1,26 @@
+# Secrets and live runtime state -- never commit these
+.env
+deploy/.env
+deploy/askpass.sh
+deploy/config.toml
+deploy/proxy.env
+deploy/ttyODU
+deploy/logs/
+deploy/data/
+deploy/asterisk/pjsip.conf
+deploy/patched/gsm-sip-bridge
+secrets.json
+*.pem
+*.key
+
+# Backups, downloaded bundles and local build/test artifacts
+*.bak
+*.bak-*
+*.orig
+*.rej
+*.log
+*.tar.gz
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Copy to askpass.sh, chmod 700, and replace with your ODU root password.
+# The stock JODU52140 root password is oelinux123; change it if your device
+# uses a different one. This file must never be committed to git.
+echo 'CHANGE_ME_ODU_PASSWORD'
